@@ -44,6 +44,8 @@
   var T = {
     fr: {
       sous: "Qualité · Hygiène · Sécurité · Environnement",
+      devise: "Prévenir, protéger et progresser ensemble",
+      fonc: "Risques|Quiz|Checklists|Documents|Assistant IA",
       bienvenue: "Bienvenue ! Évaluez les risques, révisez avec les quiz et retrouvez vos outils QHSE.",
       retour: "Content de vous revoir ! Retrouvez vos outils là où vous les avez laissés.",
       commencer: "Commencer", continuer: "Continuer", admin: "Administrateur",
@@ -56,6 +58,8 @@
     },
     en: {
       sous: "Quality · Health · Safety · Environment",
+      devise: "Prevent, protect and progress together",
+      fonc: "Risks|Quiz|Checklists|Documents|AI assistant",
       bienvenue: "Welcome! Assess risks, practise with quizzes and find your QHSE tools.",
       retour: "Welcome back! Pick up your tools where you left them.",
       commencer: "Get started", continuer: "Continue", admin: "Administrator",
@@ -70,24 +74,47 @@
 
   var CSS =
     "html.entree-attente body > *:not(#entree):not(#admin-tdb){display:none!important}" +
-    "#entree{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;" +
-      "background:linear-gradient(160deg,var(--vert-fonce,#075e54),var(--vert,#0f7a6b));font-family:inherit}" +
+    "#entree{position:fixed;inset:0;z-index:300;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:inherit;color:#fff;background:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.6px) 0 0/22px 22px,radial-gradient(120% 55% at 90% -8%,rgba(255,255,255,.26),transparent 62%),radial-gradient(90% 45% at -12% 100%,rgba(255,255,255,.16),transparent 60%),linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.28)),var(--vert-fonce,#075e54)}" +
     "#entree[hidden],#admin-tdb[hidden]{display:none!important}" +
-    ".ent-carte{width:100%;max-width:420px;margin:auto;text-align:center;background:var(--surface,#fff);color:var(--texte,#1b2b24);border-radius:24px;padding:30px 22px 26px;box-shadow:0 12px 40px rgba(0,0,0,.28)}" +
-    ".ent-logo{width:66px;height:66px;margin:0 auto 14px;border-radius:20px;background:var(--vert-fonce,#075e54);color:#fff;display:grid;place-items:center}" +
-    ".ent-logo svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
-    ".ent-carte h1{margin:0;font-size:1.55rem;color:var(--titre,#075e54)}.ent-carte h1 span{font-weight:400}" +
-    ".ent-sous{margin:6px 0 0;font-size:.85rem;color:var(--gris,#5b6b63)}" +
-    ".ent-texte{margin:16px 0 8px;line-height:1.5}" +
-    ".ent-btn{display:block;width:100%;min-height:52px;margin-top:12px;padding:10px 16px;border-radius:14px;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;border:2px solid var(--vert,#0f7a6b);-webkit-tap-highlight-color:transparent}" +
-    ".ent-btn.princ{background:var(--vert,#0f7a6b);color:var(--sur-accent,#fff)}" +
-    ".ent-btn.sec{background:transparent;color:var(--titre,#075e54)}" +
-    ".ent-btn:focus-visible,.ent-champ:focus-visible{outline:3px solid #0b7f86;outline-offset:2px}" +
-    ".ent-sep{height:1px;margin:20px 6px 4px;background:var(--bordure,#d5e3db)}" +
-    ".ent-form{margin-top:14px;text-align:left}" +
-    ".ent-form label{display:block;margin-bottom:6px;font-weight:600}" +
-    ".ent-champ{width:100%;padding:14px;font:inherit;border:1.5px solid var(--champ,#9db8a9);border-radius:12px;background:var(--surface,#fff);color:var(--texte,#1b2b24)}" +
-    ".ent-msg{min-height:1.4em;margin:10px 0 0;font-size:.92rem;color:var(--gris,#5b6b63)}.ent-msg.err{color:var(--danger,#8a1c1c);font-weight:600}" +
+    "#entree [hidden]{display:none!important}" +
+    ".ent-carte{box-sizing:border-box;width:100%;max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:calc(26px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px))}" +
+    ".ent-haut{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:18px}" +
+    ".ent-logo{position:relative;width:88px;height:88px;border-radius:50%;background:#fff;color:var(--vert-fonce,#075e54);display:grid;place-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3)}" +
+    ".ent-logo::before,.ent-logo::after{content:\"\";position:absolute;top:-9px;left:-9px;right:-9px;bottom:-9px;border-radius:50%;border:2px solid rgba(255,255,255,.45);animation:entOnde 2.6s ease-out infinite}" +
+    ".ent-logo::after{animation-delay:1.3s}" +
+    ".ent-logo svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}" +
+    ".ent-logo svg path{stroke-dasharray:100;animation:entTrace 1s .35s ease-out backwards}" +
+    ".ent-carte h1{margin:20px 0 0;font-size:2.1rem;line-height:1.1;letter-spacing:-.5px;color:#fff;font-weight:800}.ent-carte h1 span{font-weight:300}" +
+    ".ent-devise{margin:10px 0 0;font-size:.92rem;font-style:italic;color:rgba(255,255,255,.88)}" +
+    ".ent-sous{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
+    ".ent-qhse{display:flex;flex-wrap:wrap;gap:8px;width:100%;margin:26px 0 0;padding:0;list-style:none}" +
+    ".ent-t{position:relative;overflow:hidden;flex:1 1 auto;padding:14px 8px 10px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);text-align:center}" +
+    ".ent-t::before{content:\"\";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c,#fff)}" +
+    ".ent-t b{display:block;font-size:1.65rem;line-height:1;color:#fff}" +
+    ".ent-t span{display:block;margin-top:6px;font-size:.66rem;line-height:1.2;white-space:nowrap;color:rgba(255,255,255,.92)}" +
+    ".ent-t:nth-child(1){--c:#7cc4ff}.ent-t:nth-child(2){--c:#ffd166}.ent-t:nth-child(3){--c:#ff8f8f}.ent-t:nth-child(4){--c:#8be3a4}" +
+    ".ent-fonc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px 0 0;padding:0;list-style:none}" +
+    ".ent-fonc li{padding:5px 11px;border-radius:99px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2);font-size:.74rem;color:rgba(255,255,255,.95)}" +
+    ".ent-bas{padding:22px 18px 20px;border-radius:28px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.28)}" +
+    ".ent-texte{margin:0 0 6px;text-align:center;line-height:1.5;font-size:1rem;color:#fff}" +
+    ".ent-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin-top:12px;padding:10px 16px;border-radius:16px;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;border:2px solid transparent;-webkit-tap-highlight-color:transparent;transition:transform .12s}" +
+    ".ent-btn:active{transform:scale(.98)}" +
+    ".ent-btn.princ{background:#fff;color:var(--vert-fonce,#075e54);box-shadow:0 6px 18px rgba(0,0,0,.25)}" +
+    ".ent-btn.princ::after{content:\"\";width:9px;height:9px;margin-left:2px;border-top:3px solid currentColor;border-right:3px solid currentColor;transform:rotate(45deg)}" +
+    ".ent-btn.sec{background:rgba(0,0,0,.14);color:#fff;border-color:rgba(255,255,255,.55)}" +
+    "#ent-admin::before{content:\"\";width:18px;height:18px;background:url(\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='white'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Crect%20x='4'%20y='11'%20width='16'%20height='10'%20rx='2'/%3E%3Cpath%20d='M8%2011V7a4%204%200%200%201%208%200v4'/%3E%3C/svg%3E\") center/contain no-repeat}" +
+    ".ent-btn:focus-visible,.ent-champ:focus-visible{outline:3px solid #fff;outline-offset:3px}" +
+    ".ent-sep{height:1px;margin:18px 6px 6px;background:rgba(255,255,255,.28)}" +
+    ".ent-form{margin-top:6px;text-align:left}.ent-form label{display:block;margin-bottom:8px;font-weight:600;color:#fff}" +
+    ".ent-champ{width:100%;box-sizing:border-box;padding:14px;font:inherit;font-size:1rem;border:2px solid transparent;border-radius:14px;background:#fff;color:#1b2b24}" +
+    ".ent-msg{min-height:1.4em;margin:10px 0 0;font-size:.92rem;color:rgba(255,255,255,.9)}.ent-msg.err{padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;font-weight:600}" +
+    ".ent-logo,.ent-carte h1,.ent-devise,.ent-qhse,.ent-fonc{animation:entMonte .6s ease-out backwards}" +
+    ".ent-carte h1{animation-delay:.1s}.ent-devise{animation-delay:.18s}.ent-qhse{animation-delay:.26s}.ent-fonc{animation-delay:.34s}" +
+    ".ent-bas{animation:entMonte .7s .3s ease-out backwards}" +
+    "@keyframes entMonte{from{opacity:0;transform:translateY(18px)}}" +
+    "@keyframes entOnde{from{opacity:.8;transform:scale(.9)}to{opacity:0;transform:scale(1.45)}}" +
+    "@keyframes entTrace{from{stroke-dashoffset:100}}" +
+    "@media (prefers-reduced-motion:reduce){#entree *,#entree *::before,#entree *::after{animation:none!important;transition:none!important}}" +
 
     "#admin-tdb{position:fixed;inset:0;z-index:310;overflow-y:auto;background:var(--fond,#f6faf8);color:var(--texte,#1b2b24)}" +
     ".adm-in{max-width:900px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}" +
@@ -123,26 +150,38 @@
     porte.setAttribute("role", "dialog"); porte.setAttribute("aria-modal", "true"); porte.setAttribute("aria-labelledby", "ent-titre");
     porte.innerHTML =
       '<div class="ent-carte">' +
-        '<div class="ent-logo">' + ICONE + '</div>' +
-        '<h1 id="ent-titre">My-QHSE <span>Tools</span></h1>' +
-        '<p class="ent-sous"></p>' +
-        '<div id="ent-choix">' +
-          '<p class="ent-texte"></p>' +
-          '<button type="button" class="ent-btn princ" id="ent-entrer"></button>' +
-          '<div class="ent-sep" role="separator"></div>' +
-          '<button type="button" class="ent-btn sec" id="ent-admin"></button>' +
+        '<div class="ent-haut">' +
+          '<div class="ent-logo">' + ICONE + '</div>' +
+          '<h1 id="ent-titre">My-QHSE <span>Tools</span></h1>' +
+          '<p class="ent-devise"></p>' +
+          '<p class="ent-sous"></p>' +
+          '<ul class="ent-qhse" id="ent-qhse" aria-hidden="true"></ul>' +
+          '<ul class="ent-fonc" id="ent-fonc"></ul>' +
         '</div>' +
-        '<form class="ent-form" id="ent-form" hidden autocomplete="off">' +
-          '<label for="ent-code"></label>' +
-          '<input class="ent-champ" id="ent-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
-          '<p class="ent-msg" id="ent-msg" role="status" aria-live="polite"></p>' +
-          '<button type="submit" class="ent-btn princ" id="ent-valider"></button>' +
-          '<button type="button" class="ent-btn sec" id="ent-retour"></button>' +
-        '</form>' +
+        '<div class="ent-bas">' +
+          '<div id="ent-choix">' +
+            '<p class="ent-texte"></p>' +
+            '<button type="button" class="ent-btn princ" id="ent-entrer"></button>' +
+            '<div class="ent-sep" role="separator"></div>' +
+            '<button type="button" class="ent-btn sec" id="ent-admin"></button>' +
+          '</div>' +
+          '<form class="ent-form" id="ent-form" hidden autocomplete="off">' +
+            '<label for="ent-code"></label>' +
+            '<input class="ent-champ" id="ent-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required>' +
+            '<p class="ent-msg" id="ent-msg" role="status" aria-live="polite"></p>' +
+            '<button type="submit" class="ent-btn princ" id="ent-valider"></button>' +
+            '<button type="button" class="ent-btn sec" id="ent-retour"></button>' +
+          '</form>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(porte);
 
     porte.querySelector(".ent-sous").textContent = T.sous;
+    porte.querySelector(".ent-devise").textContent = T.devise;
+    T.sous.split(" · ").forEach(function (m) {   // une tuile par lettre : Q · H · S · E
+      var li = el("li", null, "ent-t"); li.appendChild(el("b", m.charAt(0).toUpperCase())); li.appendChild(el("span", m)); g("ent-qhse").appendChild(li);
+    });
+    T.fonc.split("|").forEach(function (m) { g("ent-fonc").appendChild(el("li", m)); });
     porte.querySelector(".ent-texte").textContent = revenant ? T.retour : T.bienvenue;
     g("ent-entrer").textContent = revenant ? T.continuer : T.commencer;
     g("ent-admin").textContent = T.admin;
