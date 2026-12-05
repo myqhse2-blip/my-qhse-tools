@@ -1,0 +1,71 @@
+/* ==========================================================
+   My-QHSE Tools – hub.css : style du nouvel accueil « Applications »
+   et de la barre du bas flottante (Paramètres / Applications / Menu).
+   Fichier AJOUTÉ (chargé après premium.css). Il ne supprime rien :
+   pour revenir en arrière, retirez ses lignes dans index.html.
+   ========================================================== */
+:root { --hauteur-onglets: 96px; }
+
+/* Menu et paramètres passent dans la barre du bas */
+.barre-haut .btn-menu, .barre-haut .btn-param { display: none; }
+/* Les anciennes cartes d'outils restent dans la page, masquées */
+#ecran-accueil .accueil-h, #ecran-accueil .accueil-grille { display: none; }
+
+/* ----- Barre du bas : pilule flottante ----- */
+nav.onglets.hub-nav {
+  position: fixed; left: 50%; right: auto; top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%); width: auto; max-width: calc(100vw - 24px); height: auto;
+  display: flex; align-items: stretch; gap: 4px; padding: 6px; border: 0; border-radius: 34px;
+  background: var(--vert-fonce, #0e5440); box-shadow: 0 8px 24px rgba(0, 0, 0, .28); z-index: 30;
+}
+.clavier nav.onglets.hub-nav { display: none; }
+nav.hub-nav .onglet {
+  flex: 0 0 auto; width: 88px; min-height: 54px; height: auto; padding: 6px 4px; border-radius: 28px; gap: 2px;
+  flex-direction: column; font-size: .7rem; font-weight: 600; color: rgba(255, 255, 255, .85); background: transparent;
+}
+nav.hub-nav .onglet .hb { display: grid; place-items: center; width: auto; height: auto; background: none; }
+nav.hub-nav .onglet svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav.hub-nav .onglet.actif { background: rgba(255, 255, 255, .22); color: #fff; }
+@media (min-width: 820px) { body { padding-bottom: 96px; } }
+
+/* ----- Accueil : onglets ronds ----- */
+.hub { margin: 14px 0 6px; }
+.hub-pills { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.hub-pills::-webkit-scrollbar, .hub-row::-webkit-scrollbar { display: none; }
+.hub-pill {
+  flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; font: inherit; font-size: .9rem; font-weight: 700;
+  cursor: pointer; background: rgba(127, 127, 127, .18); color: inherit;
+}
+.hub-pill.on { background: var(--vert-fonce, #0e5440); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+
+/* ----- Rangées de cartes (défilement de gauche à droite) ----- */
+.hub-st { margin: 14px 2px 6px; }
+.hub-h {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0; border: 0;
+  background: none; font: inherit; font-size: 1.05rem; font-weight: 800; color: inherit; text-align: left; cursor: pointer;
+}
+.hub-h svg, .hub-r svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.hub-row {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+}
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; margin-top: 12px; }
+.hub-c { flex: 0 0 104px; scroll-snap-align: start; display: block; text-align: center; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+.hub-grid .hub-c { flex: none; }
+.hub-c:active { transform: scale(.97); }
+.hub-t { display: grid; place-items: center; height: 92px; border-radius: 22px; background: #fff; border: 1px solid #d3e1da; overflow: hidden; }
+.hub-t svg { width: 84px; height: 84px; }
+.hub-c b { display: block; margin-top: 6px; font-size: .84rem; }
+.hub-s { display: block; min-height: 1.2em; font-size: .72rem; opacity: .75; }
+.hub-o { display: inline-block; margin-top: 6px; padding: 7px 18px; border-radius: 18px; background: rgba(127, 127, 127, .18); font-size: .75rem; font-weight: 700; }
+
+/* ----- Thèmes : bibliothèque de sujets ----- */
+.hub-lead { display: flex; align-items: center; gap: 14px; margin: 12px 0 10px; padding: 12px; border-radius: 22px; background: rgba(127, 127, 127, .12); text-decoration: none; color: inherit; }
+.hub-lead .hub-t { flex: 0 0 92px; width: 92px; }
+.hub-lead b { display: block; font-size: 1rem; }
+.hub-list { display: grid; gap: 8px; }
+.hub-r { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; border-radius: 16px; background: rgba(127, 127, 127, .12); text-decoration: none; color: inherit; font-size: .9rem; font-weight: 600; }
+.hub-r span { flex: 1; }
+.hub-r i { flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--vert-fonce, #0e5440); color: #fff; font-style: normal; font-size: .75rem; font-weight: 700; }
+.hub-c:focus-visible, .hub-r:focus-visible, .hub-lead:focus-visible, .hub-pill:focus-visible, .hub-h:focus-visible { outline: 3px solid var(--vert, #126a51); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .hub-c:active { transform: none; } }
