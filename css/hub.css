@@ -69,3 +69,61 @@ nav.hub-nav .onglet.actif { background: rgba(255, 255, 255, .22); color: #fff; }
 .hub-r i { flex: 0 0 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--vert-fonce, #0e5440); color: #fff; font-style: normal; font-size: .75rem; font-weight: 700; }
 .hub-c:focus-visible, .hub-r:focus-visible, .hub-lead:focus-visible, .hub-pill:focus-visible, .hub-h:focus-visible { outline: 3px solid var(--vert, #126a51); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .hub-c:active { transform: none; } }
+
+/* ----- Logo principal ----- */
+.logo img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+/* ----- Conseil du jour (mascotte qui bouge) ----- */
+.hub-tip { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 96px; margin: 18px 0 6px; padding: 10px 14px 10px 8px; border: 0; border-radius: 24px; background: rgba(127, 127, 127, .12); font: inherit; color: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hub-tip-m { flex: 0 0 78px; }
+.hub-tip-m svg { display: block; width: 78px; height: auto; overflow: visible; }
+.hub-tip-b { position: relative; flex: 1; padding: 11px 14px; border-radius: 18px; background: #fff; color: #12261e; border: 2px solid #c9ddd3; }
+.hub-tip-b::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; background: #fff; border-left: 2px solid #c9ddd3; border-bottom: 2px solid #c9ddd3; transform: translateY(-50%) rotate(45deg); }
+.hub-tip-b small { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: #46594f; }
+.hub-tip-b b { display: block; margin-top: 2px; font-size: .9rem; line-height: 1.3; }
+.hub-bob { animation: hubBob 2.2s ease-in-out infinite; }
+@keyframes hubBob { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .hub-bob { animation: none; } }
+.hub-tip:focus-visible { outline: 3px solid var(--vert, #126a51); outline-offset: 2px; }
+
+/* ----- Menu plein écran ----- */
+body.hub-menu-ouvert { overflow: hidden; }
+.hub-menu { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 25; overflow-y: auto; background: var(--fond, var(--surface)); color: var(--texte, inherit); -webkit-overflow-scrolling: touch; }
+.hub-menu[hidden] { display: none; }
+.hm-in { max-width: 560px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 120px; }
+.hm-top { display: flex; align-items: center; gap: 12px; }
+.hm-logo { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #fff; }
+.hm-top h2 { flex: 1; margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.3px; color: var(--titre, inherit); }
+.hm-top h2 span { font-weight: 300; }
+.hm-gear { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--titre, inherit); cursor: pointer; }
+.hm-gear svg, .hm-c svg, .hm-i svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hm-gear svg { width: 26px; height: 26px; }
+.hm-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 26px; }
+.hm-q { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: .76rem; font-weight: 600; color: inherit; text-align: center; cursor: pointer; }
+.hm-c { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: rgba(127, 127, 127, .18); }
+.hm-c svg { width: 28px; height: 28px; }
+.hm-sep { height: 1px; margin: 22px 0 4px; border: 0; background: var(--bordure, rgba(127, 127, 127, .3)); }
+.hm-list { display: flex; flex-direction: column; }
+.hm-r { display: flex; align-items: center; gap: 18px; min-height: 56px; padding: 8px 4px; border: 0; background: none; font: inherit; font-size: 1.02rem; font-weight: 600; color: inherit; text-align: left; cursor: pointer; }
+.hm-i { flex: none; display: grid; place-items: center; width: 28px; }
+.hm-i svg { width: 24px; height: 24px; }
+.hm-foot { margin: 26px 0 0; text-align: center; font-size: .8rem; opacity: .7; }
+.hm-q:focus-visible, .hm-r:focus-visible, .hm-gear:focus-visible, .hub-back:focus-visible { outline: 3px solid var(--vert, #126a51); outline-offset: 2px; border-radius: 12px; }
+
+/* ----- Paramètres : même disposition que les réglages d'une appli mobile (cartes arrondies, lignes) ----- */
+#ecran-parametres > .card { margin: 12px 0; padding: 4px 0; border: 0; border-radius: 24px; overflow: hidden; }
+#ecran-parametres > .card:first-child { position: relative; padding: 0; overflow: visible; background: none; background-image: none; box-shadow: none; }
+#ecran-parametres > .card:first-child h2 { display: flex; align-items: center; min-height: 44px; margin: 0 0 6px; padding-left: 50px; font-size: 1.5rem; }
+.hub-back { position: absolute; top: 0; left: -8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--titre, inherit); cursor: pointer; }
+.hub-back svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#ecran-parametres .pref legend { padding: 14px 20px 2px; font-size: .82rem; font-weight: 600; color: var(--gris); }
+#ecran-parametres .pref > .aide { margin: 2px 20px 6px; font-size: .82rem; }
+#ecran-parametres .pref-liste, #ecran-parametres .pref-liste.pref-couleurs, #ecran-parametres .pref-liste.pref-taille { display: flex; flex-direction: column; gap: 0; margin: 0; }
+#ecran-parametres .pref-box { min-height: 54px; padding: 14px 20px; border: 0; border-top: 1px solid var(--bordure); border-radius: 0; background: transparent; font-size: 1rem; }
+#ecran-parametres .pref-opt:first-child .pref-box { border-top: 0; }
+#ecran-parametres .pref-opt input:checked + .pref-box { border-color: var(--bordure); background: transparent; color: var(--vert); }
+#ecran-parametres .pref-opt input:checked + .pref-box::after { color: var(--vert); font-size: 1.1rem; }
+#ecran-parametres .pref-apercu { margin: 6px 20px 14px; }
+#ecran-parametres .pref > .aide:last-child { margin-bottom: 14px; }
+#ecran-parametres .pref-interrupteur, #ecran-parametres .lien-ecran { padding: 14px 20px; }
+#ecran-parametres .card > .actions { margin: 0 20px 14px !important; }
