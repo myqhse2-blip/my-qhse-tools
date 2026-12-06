@@ -116,7 +116,7 @@
       h += panneau("quiz", '<div class="hub-grid">' + ["q9001", "q14001", "q45001", "rex", "qall"].map(carte).join("") + '</div>');
       h += panneau("the", sujets());
       hub.innerHTML = h;
-      barre(); renderMenu(); logos();
+      barre(); renderMenu(); renderSide(); logos(); mascotteHero();
     }
 
     function allerPanneau(p) {
@@ -169,11 +169,46 @@
     menu.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("[data-ecran]")) fermerMenu(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermerMenu(); });
 
+
+    /* ----- Version PC : barre latérale (cachée sur téléphone par hub.css) ----- */
+    var side = document.createElement("aside");
+    side.id = "hub-side"; side.className = "hub-side";
+    document.body.appendChild(side);
+    var SI = {
+      risques: ic('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"></path>'),
+      quiz: ic('<circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"></path>'),
+      outils: ic('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path>')
+    };
+    var TOOLSUB = { checklists: 1, inspection: 1, incident: 1, epi: 1, causes: 1, glossaire: 1 };
+    function renderSide() {
+      var g1 = [["accueil", ICON.apps, T.app], ["risques", SI.risques, T.risques[0]], ["quiz", SI.quiz, T.quiz], ["outils", SI.outils, T.out], ["sujets", MI.book, T.m_sujets], ["assistant", MI.bot, T.m_assistant]];
+      var g2 = [["documents", MI.doc, T.m_documents], ["historique", MI.hist, T.m_historique], ["liens", MI.link, T.m_liens]];
+      var g3 = [["parametres", ICON.gear, T.prm], ["apropos", MI.info, T.m_apropos]];
+      var it = function (x) { return '<button type="button" class="hs-i" data-ecran="' + x[0] + '"><span class="hs-ic">' + x[1] + '</span><span>' + x[2] + '</span></button>'; };
+      side.innerHTML = '<div class="hs-brand"><img src="' + LOGO + '" alt="" width="46" height="46"><span>My-QHSE <i>Tools</i></span></div>' +
+        '<nav class="hs-nav" aria-label="' + T.mnu + '">' + g1.map(it).join("") + '<hr class="hs-sep">' + g2.map(it).join("") + '<hr class="hs-sep">' + g3.map(it).join("") + '</nav>' +
+        '<p class="hs-foot">My-QHSE Afrique<br>' + T.foot + '</p>';
+    }
+    function marquerSide(s) {
+      var k = TOOLSUB[s] ? "outils" : s;
+      Array.prototype.forEach.call(side.querySelectorAll(".hs-i"), function (b) {
+        var on = b.getAttribute("data-ecran") === k;
+        if (b.classList.contains("actif") !== on) { b.classList.toggle("actif", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
+      });
+    }
+
     /* ----- Logo principal à la place du bouclier (en-tête + ancien menu) ----- */
     function logos() {
       Array.prototype.forEach.call(document.querySelectorAll(".barre-haut .logo, .tiroir-marque .logo"), function (l) {
         if (!l.querySelector("img")) l.innerHTML = '<img src="' + LOGO + '" alt="MY QHSE Afrique" width="36" height="36">';
       });
+    }
+
+
+    /* mascotte dans la bannière (visible seulement sur grand écran) */
+    function mascotteHero() {
+      if (hero.querySelector(".hub-hero-m")) return;
+      var m = document.createElement("span"); m.className = "hub-hero-m"; m.setAttribute("aria-hidden", "true"); m.innerHTML = MASCOT; hero.appendChild(m);
     }
 
     /* ----- Bouton Retour sur tous les écrans (en-tête) + touche retour du téléphone ----- */
@@ -214,7 +249,7 @@
     function allume(id, on) { var b = document.getElementById(id); if (b && b.classList.contains("actif") !== !!on) b.classList.toggle("actif", !!on); }
     function marquer() {
       var s = ecranCourant(), ouvert = !menu.hidden;
-      var cacher = (s === "accueil"); if (hb.hidden !== cacher) hb.hidden = cacher; allume("nav-app", !ouvert && APPS[s]); allume("nav-param", !ouvert && s === "parametres"); allume("nav-menu", ouvert || MENU[s]);
+      marquerSide(s); var cacher = (s === "accueil"); if (hb.hidden !== cacher) hb.hidden = cacher; allume("nav-app", !ouvert && APPS[s]); allume("nav-param", !ouvert && s === "parametres"); allume("nav-menu", ouvert || MENU[s]);
       var m = document.getElementById("nav-menu"); if (m) m.setAttribute("aria-expanded", ouvert ? "true" : "false");
     }
     try { new MutationObserver(marquer).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] }); } catch (e) { /* ancien navigateur */ }
