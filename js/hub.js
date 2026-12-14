@@ -263,6 +263,12 @@
     function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignoré */ } }
     try { var copie = JSON.parse(lsGet("qhse_news") || "[]"); if (Array.isArray(copie)) NEWS = copie; } catch (e) { NEWS = []; }
+    var VIS = { mascotte: MASCOT, risques: PICS.risques, checklists: PICS.checklists, inspection: PICS.inspect, incident: PICS.incident, epi: PICS.outils, quiz: PICS.quiz, env: PICS.env, qualite: PICS.medal, securite: PICS.shield, idee: PICS.bulb };
+    function mediaNews(n) {
+      if (n.image) return '<img class="hub-n-img" src="' + API_NEWS + '/image?id=' + parseInt(n.id, 10) + '" alt="" loading="lazy" decoding="async">';
+      if (n.visuel && Object.prototype.hasOwnProperty.call(VIS, n.visuel)) return '<div class="hub-n-ill hub-ill-' + esc(n.visuel) + '" aria-hidden="true">' + VIS[n.visuel] + '</div>';
+      return "";
+    }
     function genre(t) { return /^(info|conseil|alerte|nouveau)$/.test(t) ? t : "info"; }
     function dateNews(s) {
       var d = new Date(String(s).replace(" ", "T") + "Z");
@@ -292,7 +298,7 @@
       if (!NEWS.length) return '<div class="hub-vide"><span class="hub-vide-m">' + MASCOT + '</span><p>' + T.n_vide + '</p></div>';
       return '<div class="hub-news">' + NEWS.map(function (n) {
         var k = genre(n.type), lien = /^https:\/\/\S+$/.test(n.lien || "") ? '<a class="hub-n-a" href="' + esc(n.lien) + '" target="_blank" rel="noopener noreferrer">' + T.n_lien + '</a>' : "";
-        return '<article class="hub-n hub-n-' + k + '"><div class="hub-n-h"><span class="hub-n-k hub-k-' + k + '">' + esc(T.kinds[k]) + '</span>' +
+        return '<article class="hub-n hub-n-' + k + '">' + mediaNews(n) + '<div class="hub-n-h"><span class="hub-n-k hub-k-' + k + '">' + esc(T.kinds[k]) + '</span>' +
           (n.epingle ? '<span class="hub-n-p">' + T.n_epingle + '</span>' : "") + '<time>' + esc(dateNews(n.date)) + '</time></div>' +
           '<h3>' + esc(n.titre) + '</h3><p>' + esc(n.texte).replace(/\n/g, "<br>") + '</p>' + lien + '</article>';
       }).join("") + '</div>';
