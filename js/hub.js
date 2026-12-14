@@ -45,13 +45,15 @@
     };
 
     var TX2 = {
-      fr: { back: "Retour", tip_t: "Conseil du jour", foot: "Prévenir, protéger et progresser ensemble",
+      fr: { news: "Actus", n_vide: "Aucune actualité pour le moment.", n_epingle: "Épinglée", n_lien: "En savoir plus", n_une: "À la une",
+        kinds: { info: "Info", conseil: "Conseil", alerte: "Alerte", nouveau: "Nouveau" }, back: "Retour", tip_t: "Conseil du jour", foot: "Prévenir, protéger et progresser ensemble",
         m_assistant: "Assistant", m_documents: "Documents", m_historique: "Historique", m_liens: "Liens utiles",
         m_sujets: "Bibliothèque de sujets", m_glossaire: "Glossaire", m_causes: "Analyse des causes", m_apropos: "À propos de My-QHSE Afrique",
         tips: ["Mets toujours ton casque sur le chantier !", "Un doute sur un risque ? Arrête-toi et signale-le.", "Un poste rangé, c’est moins de chutes.",
           "Lave-toi les mains avant de manger et après le travail.", "Vérifie tes EPI avant de commencer.", "Un presque-accident se déclare : c’est une leçon gratuite.",
           "Trie tes déchets : l’environnement te dit merci.", "Qualité : bien faire dès la première fois."] },
-      en: { back: "Back", tip_t: "Tip of the day", foot: "Prevent, protect and progress together",
+      en: { news: "News", n_vide: "No news yet.", n_epingle: "Pinned", n_lien: "Read more", n_une: "Latest",
+        kinds: { info: "Info", conseil: "Tip", alerte: "Alert", nouveau: "New" }, back: "Back", tip_t: "Tip of the day", foot: "Prevent, protect and progress together",
         m_assistant: "Assistant", m_documents: "Documents", m_historique: "History", m_liens: "Useful links",
         m_sujets: "Topic library", m_glossaire: "Glossary", m_causes: "Cause analysis", m_apropos: "About My-QHSE Afrique",
         tips: ["Always wear your helmet on site!", "Unsure about a risk? Stop and report it.", "A tidy workstation means fewer falls.",
@@ -107,20 +109,21 @@
 
     function render() {
       T = TXT[lang()];
-      var onglets = [["sel", T.sel], ["out", T.out], ["quiz", T.quiz], ["the", T.the]];
+      var onglets = [["sel", T.sel], ["actus", T.news], ["out", T.out], ["quiz", T.quiz], ["the", T.the]];
       var h = '<div class="hub-pills" role="tablist">' + onglets.map(function (o) {
-        return '<button type="button" role="tab" class="hub-pill' + (o[0] === cur ? " on" : "") + '" aria-selected="' + (o[0] === cur) + '" data-p="' + o[0] + '">' + o[1] + '</button>';
+        return '<button type="button" role="tab" class="hub-pill' + (o[0] === cur ? " on" : "") + '" aria-selected="' + (o[0] === cur) + '" data-p="' + o[0] + '">' + o[1] + (o[0] === "actus" ? pastille() : "") + '</button>';
       }).join("") + '</div>';
-      h += panneau("sel", rangee(T.h_rec, ["risques", "checklists", "inspection", "incident", "epi"], "out") + rangee(T.h_qz, ["q9001", "q14001", "q45001", "rex"], "quiz") + conseil());
+      h += panneau("sel", '<div class="hub-une-zone">' + uneHtml() + '</div>' + rangee(T.h_rec, ["risques", "checklists", "inspection", "incident", "epi"], "out") + rangee(T.h_qz, ["q9001", "q14001", "q45001", "rex"], "quiz") + conseil());
       h += panneau("out", '<div class="hub-grid">' + TOUS_OUTILS.map(carte).join("") + '</div>');
       h += panneau("quiz", '<div class="hub-grid">' + ["q9001", "q14001", "q45001", "rex", "qall"].map(carte).join("") + '</div>');
       h += panneau("the", sujets());
+      h += panneau("actus", actusHtml());
       hub.innerHTML = h;
       barre(); renderMenu(); renderSide(); logos(); mascotteHero();
     }
 
     function allerPanneau(p) {
-      cur = p;
+      cur = p; if (p === "actus") marquerLues();
       Array.prototype.forEach.call(hub.querySelectorAll(".hub-pill"), function (b) {
         var on = b.getAttribute("data-p") === p;
         b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false");
@@ -254,8 +257,59 @@
     }
     try { new MutationObserver(marquer).observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] }); } catch (e) { /* ancien navigateur */ }
 
+
+    /* ----- Actualités publiées par l'administrateur ----- */
+    var API_NEWS = "https://my-qhse-api-ci.myqhse2.workers.dev/api/news", NEWS = [];
+    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignoré */ } }
+    try { var copie = JSON.parse(lsGet("qhse_news") || "[]"); if (Array.isArray(copie)) NEWS = copie; } catch (e) { NEWS = []; }
+    function genre(t) { return /^(info|conseil|alerte|nouveau)$/.test(t) ? t : "info"; }
+    function dateNews(s) {
+      var d = new Date(String(s).replace(" ", "T") + "Z");
+      if (isNaN(d.getTime())) return "";
+      try { return d.toLocaleDateString(lang() === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return String(s).slice(0, 10); }
+    }
+    function nonLues() {
+      var vu = parseInt(lsGet("qhse_news_vu") || "0", 10) || 0;
+      return NEWS.filter(function (n) { return n.id > vu; }).length;
+    }
+    function pastille() { var n = (cur === "actus") ? 0 : nonLues(); return n > 0 ? '<span class="hub-dot">' + n + '</span>' : ""; }
+    function majPastille() {
+      var b = hub.querySelector('.hub-pill[data-p="actus"]'); if (!b) return;
+      var d = b.querySelector(".hub-dot"); if (d) d.parentNode.removeChild(d);
+      b.insertAdjacentHTML("beforeend", pastille());
+    }
+    function marquerLues() {
+      lsSet("qhse_news_vu", String(NEWS.reduce(function (a, n) { return Math.max(a, n.id); }, 0)));
+      var d = hub.querySelector('.hub-pill[data-p="actus"] .hub-dot'); if (d) d.parentNode.removeChild(d);
+    }
+    function uneHtml() {
+      if (!NEWS.length) return "";
+      var n = NEWS[0], k = genre(n.type);
+      return '<button type="button" class="hub-une" data-go="actus"><span class="hub-n-k hub-k-' + k + '">' + esc(T.kinds[k]) + '</span><span class="hub-une-t"><small>' + T.n_une + '</small><b>' + esc(n.titre) + '</b></span>' + CHEV + '</button>';
+    }
+    function actusHtml() {
+      if (!NEWS.length) return '<div class="hub-vide"><span class="hub-vide-m">' + MASCOT + '</span><p>' + T.n_vide + '</p></div>';
+      return '<div class="hub-news">' + NEWS.map(function (n) {
+        var k = genre(n.type), lien = /^https:\/\/\S+$/.test(n.lien || "") ? '<a class="hub-n-a" href="' + esc(n.lien) + '" target="_blank" rel="noopener noreferrer">' + T.n_lien + '</a>' : "";
+        return '<article class="hub-n hub-n-' + k + '"><div class="hub-n-h"><span class="hub-n-k hub-k-' + k + '">' + esc(T.kinds[k]) + '</span>' +
+          (n.epingle ? '<span class="hub-n-p">' + T.n_epingle + '</span>' : "") + '<time>' + esc(dateNews(n.date)) + '</time></div>' +
+          '<h3>' + esc(n.titre) + '</h3><p>' + esc(n.texte).replace(/\n/g, "<br>") + '</p>' + lien + '</article>';
+      }).join("") + '</div>';
+    }
+    function chargerNews() {
+      if (!window.fetch) return;
+      fetch(API_NEWS).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(function (j) {
+        if (!j || !Array.isArray(j.news)) return;
+        NEWS = j.news; lsSet("qhse_news", JSON.stringify(NEWS));
+        var p = hub.querySelector('.hub-pan[data-p="actus"]'); if (p) p.innerHTML = actusHtml();
+        var u = hub.querySelector(".hub-une-zone"); if (u) u.innerHTML = uneHtml();
+        if (cur === "actus") marquerLues(); else majPastille();
+      }).catch(function () { /* hors ligne : on garde la copie enregistrée */ });
+    }
     window.addEventListener("qhse:prefs", render);   // changement de langue
     render();
+    chargerNews();
   } catch (err) {
     if (window.console) console.error("hub.js :", err);
   }
