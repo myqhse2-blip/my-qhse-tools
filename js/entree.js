@@ -95,6 +95,7 @@
     ".ent-fonc{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:16px 0 0;padding:0;list-style:none}" +
     ".ent-fonc li{padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.2);border:1px solid rgba(255,255,255,.2);font-size:.68rem;color:rgba(255,255,255,.95)}" +
     ".ent-bas{padding:22px 18px 20px;border-radius:28px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 14px 40px rgba(0,0,0,.28)}" +
+    ".ent-bienv{display:flex;align-items:center;gap:8px}.ent-bienv .ent-texte{flex:1;margin:0;text-align:left}.ent-mas{flex:none;width:auto;height:108px;filter:drop-shadow(0 0 1px rgba(255,255,255,.6)) drop-shadow(0 6px 10px rgba(0,0,0,.35))}" +
     ".ent-texte{margin:0 0 6px;text-align:center;line-height:1.45;font-size:.88rem;color:#fff}" +
     ".ent-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:8px 16px;border-radius:14px;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;border:2px solid transparent;-webkit-tap-highlight-color:transparent;transition:transform .12s}" +
     ".ent-btn:active{transform:scale(.98)}" +
@@ -161,7 +162,7 @@
         '</div>' +
         '<div class="ent-bas">' +
           '<div id="ent-choix">' +
-            '<p class="ent-texte"></p>' +
+            '<div class="ent-bienv"><p class="ent-texte"></p><img class="ent-mas" src="icons/mascotte-salut.webp" alt="" width="96" height="112" decoding="async" onerror="this.style.display=\'none\'"></div>' +
             '<button type="button" class="ent-btn princ" id="ent-entrer"></button>' +
             '<div class="ent-sep" role="separator"></div>' +
             '<button type="button" class="ent-btn sec" id="ent-admin"></button>' +
