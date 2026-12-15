@@ -1,6 +1,6 @@
 /* My-QHSE Tools – sw.js : service worker (fonctionnement hors ligne + installation).
    Pour publier une nouvelle version du site : changer le numéro VERSION ci-dessous. */
-var VERSION = "v1";
+var VERSION = "v6.1";
 var CACHE = "myqhse-" + VERSION;
 
 /* Fichiers mis en cache dès l'installation (le site fonctionne ensuite sans réseau) */
