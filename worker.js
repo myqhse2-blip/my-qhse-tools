@@ -1,4 +1,5 @@
 // My-QHSE Tools API — Cloudflare Worker (liaison D1 : DB, secret : ADMIN_TOKEN)
+// Actualités : GET /api/news, GET /api/news/image?id=N (public) · POST /api/admin/news, /api/admin/news/delete, /api/admin/news/pin (administrateur)
 const ALLOWED_ORIGINS = [
   "https://myqhse2-blip.github.io",      // nouveau site
   "https://cedoange97-netizen.github.io" // ancien site (à retirer une fois la migration terminée)
@@ -44,6 +45,60 @@ async function isAdmin(request, env) {
   if (!m) return false;
   const [a, b] = await Promise.all([sha256(m[1]), sha256(env.ADMIN_TOKEN)]);
   return crypto.subtle.timingSafeEqual(a, b);
+}
+
+
+// ---- Actualités (fil d'informations publié par l'administrateur) ----
+const NEWS_KINDS = ["info", "conseil", "alerte", "nouveau"];
+const NEWS_VISUELS = ["mascotte", "risques", "checklists", "inspection", "incident", "epi", "quiz", "env", "qualite", "securite", "idee"];   // illustrations de l'application
+const MAX_NEWS_IMG = 450000;    // image jointe (texte base64)
+const MAX_NEWS_BODY = 520000;   // corps JSON d'une publication avec image
+let newsPret = false;
+async function ensureNews(env) {   // crée la table au premier usage (voir aussi outils-admin/schema-actualites.sql)
+  if (newsPret) return;
+  await env.DB.prepare(
+    "CREATE TABLE IF NOT EXISTS news (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, body TEXT NOT NULL, " +
+    "kind TEXT NOT NULL DEFAULT 'info', link TEXT, pinned INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')), image TEXT, visuel TEXT)"
+  ).run();
+  // mise à niveau d'une table créée par une version précédente (sans image ni illustration)
+  const cols = await env.DB.prepare("PRAGMA table_info(news)").all();
+  const noms = (cols.results || []).map((c) => c.name);
+  if (!noms.includes("image")) await env.DB.prepare("ALTER TABLE news ADD COLUMN image TEXT").run();
+  if (!noms.includes("visuel")) await env.DB.prepare("ALTER TABLE news ADD COLUMN visuel TEXT").run();
+  newsPret = true;
+}
+function nettoyerNews(d) {
+  if (!d || typeof d !== "object") return { err: "Corps JSON invalide" };
+  const titre = typeof d.titre === "string" ? d.titre.trim() : "";
+  const texte = typeof d.texte === "string" ? d.texte.trim() : "";
+  const type = d.type === undefined ? "info" : d.type;
+  const lien = typeof d.lien === "string" ? d.lien.trim() : "";
+  if (titre.length < 3 || titre.length > 120) return { err: "Titre : 3 à 120 caractères" };
+  if (texte.length < 3 || texte.length > 2000) return { err: "Message : 3 à 2000 caractères" };
+  if (!NEWS_KINDS.includes(type)) return { err: "Type invalide" };
+  if (lien && !/^https:\/\/[^\s<>"']{3,300}$/.test(lien)) return { err: "Le lien doit commencer par https://" };
+  const visuel = typeof d.visuel === "string" && d.visuel ? d.visuel : null;
+  if (visuel && !NEWS_VISUELS.includes(visuel)) return { err: "Illustration inconnue" };
+  let image = null;
+  if (typeof d.image === "string" && d.image) {
+    const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/.exec(d.image);
+    if (!m) return { err: "Image invalide (JPEG, PNG ou WebP)" };
+    if (d.image.length > MAX_NEWS_IMG) return { err: "Image trop lourde (environ 330 Ko maximum)" };
+    let tete = "";
+    try { tete = atob(m[2].slice(0, 24)); } catch { return { err: "Image invalide" }; }
+    const signature = m[1] === "image/jpeg" ? tete.startsWith("\xFF\xD8\xFF")
+      : m[1] === "image/png" ? tete.startsWith("\x89PNG") : (tete.startsWith("RIFF") && tete.slice(8, 12) === "WEBP");
+    if (!signature) return { err: "Le fichier n'est pas une vraie image" };
+    image = d.image;
+  }
+  return { titre, texte, type, lien: lien || null, epingle: d.epingle === true || d.epingle === 1 ? 1 : 0, visuel, image };
+}
+async function lireJson(request, max = MAX_BODY) {
+  if (!(request.headers.get("Content-Type") || "").includes("application/json")) return { status: 415, err: "Format JSON requis" };
+  if (Number(request.headers.get("Content-Length") || 0) > max) return { status: 413, err: "Données trop volumineuses" };
+  const raw = await request.text();
+  if (raw.length > max) return { status: 413, err: "Données trop volumineuses" };
+  try { return { d: JSON.parse(raw) }; } catch { return { status: 400, err: "JSON invalide" }; }
 }
 
 function validate(d) {
@@ -169,6 +224,26 @@ export default {
         return respond({ service: "My-QHSE Tools API", status: "online", database: "ok", attempts: r.n });
       }
 
+      // ---- Actualités : lecture publique ----
+      if (request.method === "GET" && path === "/api/news") {
+        await ensureNews(env);
+        const r = await env.DB.prepare(
+          "SELECT id, title AS titre, body AS texte, kind AS type, link AS lien, pinned AS epingle, created_at AS date, (image IS NOT NULL) AS image, visuel " +
+          "FROM news ORDER BY pinned DESC, id DESC LIMIT 50"
+        ).all();
+        return respond({ news: r.results || [] }, 200, { "Cache-Control": "public, max-age=60" });
+      }
+
+      if (request.method === "GET" && path === "/api/news/image") {
+        await ensureNews(env);
+        const id = parseInt(url.searchParams.get("id") || "", 10);
+        const r = isInt(id) ? await env.DB.prepare("SELECT image FROM news WHERE id = ?").bind(id).first() : null;
+        const m = r && r.image && /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(r.image);
+        if (!m) return respond({ error: "Image introuvable" }, 404);
+        const bin = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+        return new Response(bin, { status: 200, headers: { ...headers, "Content-Type": m[1], "Cache-Control": "public, max-age=31536000, immutable" } });
+      }
+
       // ---- Enregistrement d'un résultat ----
       if (request.method === "POST" && (path === "/api/quiz-results" || path === "/api/quiz-attempt")) {
         if (!(request.headers.get("Content-Type") || "").includes("application/json")) return respond({ error: "Format JSON requis" }, 415);
@@ -291,22 +366,46 @@ export default {
 
       // ---- Administration ----
       if (path.startsWith("/api/admin/")) {
-        if (request.method !== "GET") return respond({ error: "Méthode non autorisée" }, 405);
+        const routeNews = path === "/api/admin/news" || path === "/api/admin/news/delete" || path === "/api/admin/news/pin";
+        if (request.method !== "GET" && !(routeNews && request.method === "POST")) return respond({ error: "Méthode non autorisée" }, 405);
         if (!(await rateLimit(env, "adm:" + ipHash, ADMIN_LIMIT))) return respond({ error: "Trop de requêtes" }, 429, { "Retry-After": "600" });
         const ok = await isAdmin(request, env);
         if (ok === null) return respond({ error: "Administration non configurée" }, 503);
         if (!ok) return respond({ error: "Non autorisé" }, 401, { "WWW-Authenticate": "Bearer" });
 
+        if (routeNews) {
+          if (request.method !== "POST") return respond({ error: "Méthode non autorisée" }, 405);
+          const lu = await lireJson(request, path === "/api/admin/news" ? MAX_NEWS_BODY : MAX_BODY);
+          if (lu.err) return respond({ error: lu.err }, lu.status);
+          await ensureNews(env);
+          if (path === "/api/admin/news") {
+            const n = nettoyerNews(lu.d);
+            if (n.err) return respond({ error: n.err }, 400);
+            const r = await env.DB.prepare("INSERT INTO news (title, body, kind, link, pinned, image, visuel) VALUES (?, ?, ?, ?, ?, ?, ?)")
+              .bind(n.titre, n.texte, n.type, n.lien, n.epingle, n.image, n.visuel).run();
+            return respond({ ok: true, id: r.meta?.last_row_id ?? null }, 201);
+          }
+          if (!lu.d || !isInt(lu.d.id) || lu.d.id < 1) return respond({ error: "id invalide" }, 400);
+          if (path === "/api/admin/news/delete") {
+            await env.DB.prepare("DELETE FROM news WHERE id = ?").bind(lu.d.id).run();
+            return respond({ ok: true });
+          }
+          await env.DB.prepare("UPDATE news SET pinned = ? WHERE id = ?").bind(lu.d.epingle === true || lu.d.epingle === 1 ? 1 : 0, lu.d.id).run();
+          return respond({ ok: true });
+        }
+
         if (path === "/api/admin/stats") {
-          const [tot, byTheme, byDay] = await Promise.all([
+          const [tot, byTheme, byDay, byDay90] = await Promise.all([
             env.DB.prepare("SELECT COUNT(*) AS attempts, COALESCE(SUM(total),0) AS questions, COALESCE(SUM(score),0) AS correct, " +
               "ROUND(AVG(100.0*score/total),1) AS avg_percent, ROUND(AVG(duration_seconds),0) AS avg_duration_s, " +
               "COUNT(DISTINCT participant_id) AS participants FROM quiz_attempts").first(),
             env.DB.prepare("SELECT theme, COUNT(*) AS attempts, ROUND(AVG(100.0*score/total),1) AS avg_percent FROM quiz_attempts GROUP BY theme ORDER BY attempts DESC LIMIT 50").all(),
             env.DB.prepare("SELECT substr(created_at,1,10) AS day, COUNT(*) AS attempts, ROUND(AVG(100.0*score/total),1) AS avg_percent FROM quiz_attempts " +
-              "WHERE created_at >= date('now','-30 day') GROUP BY day ORDER BY day").all()
+              "WHERE created_at >= date('now','-30 day') GROUP BY day ORDER BY day").all(),
+            env.DB.prepare("SELECT substr(created_at,1,10) AS day, COUNT(*) AS attempts, ROUND(AVG(100.0*score/total),1) AS avg_percent FROM quiz_attempts " +
+              "WHERE created_at >= date('now','-90 day') GROUP BY day ORDER BY day").all()
           ]);
-          return respond({ totals: tot, byTheme: byTheme.results, last30Days: byDay.results });
+          return respond({ totals: tot, byTheme: byTheme.results, last30Days: byDay.results, last90Days: byDay90.results });
         }
         if (path === "/api/admin/attempts") {
           const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "50", 10) || 50, 1), 200);
@@ -335,13 +434,14 @@ export default {
         }
         if (path === "/api/admin/activity") {
           try {
-            const [tot, byKind, top, byDay] = await Promise.all([
+            const [tot, byKind, top, byDay, byDay90] = await Promise.all([
               env.DB.prepare("SELECT COUNT(*) AS events, COUNT(DISTINCT participant_id) AS participants FROM activity_events").first(),
               env.DB.prepare("SELECT kind, COUNT(*) AS n FROM activity_events GROUP BY kind ORDER BY n DESC").all(),
               env.DB.prepare("SELECT kind, label, COUNT(*) AS n, COUNT(DISTINCT participant_id) AS visitors FROM activity_events WHERE label IS NOT NULL GROUP BY kind, label ORDER BY n DESC LIMIT 80").all(),
-              env.DB.prepare("SELECT substr(created_at,1,10) AS day, COUNT(*) AS events, COUNT(DISTINCT participant_id) AS visitors FROM activity_events WHERE created_at >= date('now','-30 day') GROUP BY day ORDER BY day").all()
+              env.DB.prepare("SELECT substr(created_at,1,10) AS day, COUNT(*) AS events, COUNT(DISTINCT participant_id) AS visitors FROM activity_events WHERE created_at >= date('now','-30 day') GROUP BY day ORDER BY day").all(),
+              env.DB.prepare("SELECT substr(created_at,1,10) AS day, COUNT(*) AS events, COUNT(DISTINCT participant_id) AS visitors FROM activity_events WHERE created_at >= date('now','-90 day') GROUP BY day ORDER BY day").all()
             ]);
-            return respond({ available: true, totals: tot, byKind: byKind.results, top: top.results, last30Days: byDay.results });
+            return respond({ available: true, totals: tot, byKind: byKind.results, top: top.results, last30Days: byDay.results, last90Days: byDay90.results });
           } catch (e) { return respond({ available: false }); }   // table pas encore créée
         }
         if (path === "/api/admin/photo") {
