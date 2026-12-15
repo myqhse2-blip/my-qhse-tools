@@ -35,6 +35,7 @@
     ["trans", "Transversal", [["t45", "Réglementation et veille"], ["t46", "Retour d’expérience (REX)"], ["t47", "Gestion de crise et plans d’urgence"], ["t48", "Culture de sécurité"], ["t49", "Compétences et formation"], ["t50", "Gestion des risques et opportunités"]]],
     ["img", "Quiz en images (Livret sécurité)", [["img01", "Livret sécurité : panneaux et pictogrammes"], ["img02", "Livret sécurité : gestes, postures et étiquettes"]]],
   ];
+  (window.QHSE_FAMILLES || []).forEach(f => FAMILLES.splice(FAMILLES.length - 1, 0, f)); // familles ajoutées par les fichiers banque-*.js (avant « Quiz en images »)
   FAMILLES.forEach(f => f[2].forEach(t => { THEMES[t[0]] = t[1]; }));
 
   const QUESTIONS = [
