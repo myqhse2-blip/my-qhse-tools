@@ -33,7 +33,9 @@
     alerte: '<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     loupe: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M8 11h6"/><path d="M11 8v6"/>',
     doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M8 9h2"/>',
-    retour: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>'
+    retour: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    fond: '<path d="M22 10v6"/><path d="m2 10 10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    bq: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/><path d="m15 8 1.5 1.5L19.5 6.5"/>'
   };
   /* Icône et couleur propres à certains thèmes : identifiant du thème -> [icône, couleur].
      Un thème absent de cette liste reprend l'icône et la couleur de sa famille. */
@@ -42,6 +44,8 @@
     iso14001: ["env", "env"], iso45001: ["sst", "sst"], hygiene: ["hyg", "hyg"],
     methodes: ["loupe", "mgmt"], management: ["mgmt", "base"], reglementation: ["doc", "trans"], t46: ["retour", "trans"]
   };
+  /* icône et couleur d'un thème déclarées par les fichiers banque-*.js : window.QHSE_ICONES_THEME = { b01: ["fond", "trans"], … } */
+  Object.assign(PAR_THEME, window.QHSE_ICONES_THEME || {});
   const icone = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" ' +
     'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONES[k] || ICONES.base) + "</svg>";
 
@@ -87,6 +91,30 @@
 .qc-mixte .qc-meta { color: rgba(255, 255, 255, .85); margin-top: 2px; font-size: .82rem; }
 .qc-mixte .qc-titre { font-size: 1rem; }
 .qc-mixte .qc-corps { display: flex; flex-direction: column; }
+.qc-fam-bq { --c: #1d6b5a; --t: #e1f2ed; }
+.qc-sections { display: block; margin-top: 4px; }
+.qc-sections > .qc-mixte { width: 100%; box-sizing: border-box; margin-bottom: 4px; }
+.qc-sec { margin-top: 18px; }
+.qc-sec-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.qc-sec-i { width: 38px; height: 38px; }
+.qc-sec-i svg { width: 22px; height: 22px; }
+.qc-sec-t { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.qc-sec-t b { font-size: 1rem; line-height: 1.2; }
+.qc-sec-t small { font-size: .76rem; color: var(--gris, #5b6b63); }
+.qc-voir { flex: none; min-height: 44px; padding: 0 4px 0 12px; border: 0; background: none; color: #0b7f86; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.qc-rang { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.qc-rang::-webkit-scrollbar { display: none; }
+.qc-rang .qc-carte { flex: 0 0 152px; scroll-snap-align: start; }
+.qc-gros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.qc-gros .qc-carte { min-height: 156px; padding: 14px; }
+.qc-gros .qc-ico { width: 54px; height: 54px; border-radius: 16px; }
+.qc-gros .qc-ico svg { width: 30px; height: 30px; }
+.qc-gros .qc-titre { font-size: .92rem; }
+.qc-gros .qc-mixte { min-height: 0; padding: 12px 14px; }
+.qc-gros .qc-mixte .qc-ico { width: 42px; height: 42px; border-radius: 13px; }
+.qc-gros .qc-mixte .qc-ico svg { width: 24px; height: 24px; }
+html[data-theme="sombre"] .qc-voir { color: #7fe0c4; }
+@media (min-width: 720px) { .qc-rang { flex-wrap: wrap; overflow: visible; } .qc-rang .qc-carte { flex-basis: 176px; } .qc-gros { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .qc-carte { transition: none; } }
 /* Mode sombre : cartes, pastilles et icônes suivent le thème */
 html[data-theme="sombre"] .qc-carte:not(.qc-mixte) { box-shadow: none; }
@@ -162,12 +190,26 @@ html[data-theme="sombre"] .qc-chip[aria-pressed="false"] { background: var(--sur
           `<span class="qc-ico">${icone("mixte")}</span><span class="qc-corps"><span class="qc-titre">Quiz mixte</span>` +
           `<span class="qc-meta">${esc(nomF)} · ${pluriel(donnees.mixte[famActive] || 0)} au hasard</span></span></button>`;
       }
-      h += cartes.map(x => {
+      const carte = (x, court) => {
         const st = PAR_THEME[x.t.id] || [x.f.id, x.f.id];
         return `<button type="button" class="qc-carte qc-fam-${esc(st[1])}" data-f="${esc(x.f.id)}" data-t="${esc(x.t.id)}" aria-label="${esc(x.t.nom)}, ${pluriel(x.t.n)}">` +
-        `<span class="qc-ico">${icone(st[0])}</span><span class="qc-titre">${esc(x.t.nom)}</span>` +
-        `<span class="qc-meta">${pluriel(x.t.n)} · ${esc(x.f.nom)}</span></button>`;
-      }).join("");
+          `<span class="qc-ico">${icone(st[0])}</span><span class="qc-titre">${esc(x.t.nom)}</span>` +
+          `<span class="qc-meta">${pluriel(x.t.n)}${court ? "" : " · " + esc(x.f.nom)}</span></button>`;
+      };
+      const parFamilles = famActive === "tous" && !mot;
+      $("qc-cartes").className = parFamilles ? "qc-sections" : (mot ? "qc-cartes" : "qc-cartes qc-gros");
+      if (parFamilles) {
+        h += cat.filter(f => f.themes.length).map(f => {
+          const total = f.themes.reduce((n, t) => n + t.n, 0), fi = ICONES[f.id] ? f.id : "base";
+          return `<section class="qc-sec" aria-label="${esc(f.nom)}"><div class="qc-sec-h">` +
+            `<span class="qc-ico qc-sec-i qc-fam-${esc(fi)}">${icone(fi)}</span>` +
+            `<span class="qc-sec-t"><b>${esc(f.nom)}</b><small>${f.themes.length} thème${f.themes.length > 1 ? "s" : ""} · ${pluriel(total)}</small></span>` +
+            `<button type="button" class="qc-voir" data-fam="${esc(f.id)}">Voir tout ›</button></div>` +
+            `<div class="qc-rang">${f.themes.map(t => carte({ f: f, t: t }, true)).join("")}</div></section>`;
+        }).join("");
+      } else {
+        h += cartes.map(carte).join("");
+      }
       $("qc-cartes").innerHTML = h;
       $("qc-vide").hidden = cartes.length > 0;
       $("qc-compte").textContent = cartes.length + " thème" + (cartes.length > 1 ? "s" : "") + (mot ? " trouvé" + (cartes.length > 1 ? "s" : "") : "") + ". Touchez une carte pour lancer le quiz.";
@@ -179,6 +221,12 @@ html[data-theme="sombre"] .qc-chip[aria-pressed="false"] { background: var(--sur
       if (c) { famActive = c.dataset.fam; dessiner(); }
     });
     $("qc-cartes").addEventListener("click", e => {
+      const v = e.target.closest(".qc-voir");
+      if (v) {
+        famActive = v.dataset.fam; dessiner();
+        const c = wrap.querySelector('.qc-chip[data-fam="' + famActive + '"]'); if (c && c.scrollIntoView) c.scrollIntoView({ inline: "center", block: "nearest" });
+        return;
+      }
       const b = e.target.closest(".qc-carte");
       if (b) lancer(b.dataset.f, b.dataset.t);
     });
